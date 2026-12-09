@@ -1,0 +1,75 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  /* Brand colors */
+  --color-brand: #203F32;
+  --color-brand-hover: #294D3D;
+  --color-brand-light: #E8EDE5;
+  --color-brand-soft: #1c8653;
+  --color-brand-highlight: #11be70;
+
+  --color-accent: #F39A32;
+  --color-accent-hover: #E58A25;
+
+  /* Backgrounds */
+  --color-background: #F8F7F2;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F0EFE8;
+
+  /* Text */
+  --color-text-primary: #171C19;
+  --color-text-secondary: #666B65;
+  --color-text-muted: #969991;
+
+  /* Borders */
+  --color-border: #E8E7DF;
+
+  /* Typography */
+  --font-sans: "Manrope", sans-serif;
+
+  /* Border radius */
+  --radius-card: 16px;
+  --radius-section: 20px;
+
+  /* Shadows */
+  --shadow-card: 0 4px 20px rgba(32, 63, 50, 0.06);
+  --shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.06);
+
+
+  --aspect-card: 4 / 3;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-background);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+}
