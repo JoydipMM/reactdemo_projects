@@ -7,6 +7,25 @@
   <title>AWS Ubuntu & Linux Notes</title>
   <link rel="stylesheet" href="assets/css/style.css">
   <style>
+    .user-access-diagram {
+      margin: 18px 0 24px;
+      padding: 16px;
+      border: 1px solid #dce1e8;
+      border-radius: 10px;
+      background: #f8f9fa;
+    }
+    .user-access-diagram svg {
+      display: block;
+      width: 100%;
+      max-width: 620px;
+      height: auto;
+      margin: 0 auto;
+    }
+    .user-access-diagram figcaption {
+      margin-top: 10px;
+      color: #657080;
+      font-size: .9rem;
+    }
     .contents-nav .nav-link {
       display: inline-flex;
       align-items: center;
@@ -264,7 +283,7 @@ ls /home/ubuntu/parent_dir_02/</textarea>
     <hr />
     <p>Linux presents many system resources through a file-like interface. A directory is also represented as a special kind of file.</p>
     <h5 class="mt-3"><b>Three broad file categories</b></h5>
-    <ol class="mx-4 mb-3">
+    <ol class="list-group list-group-flush mx-4 mb-3">
       <li><strong>Regular files:</strong> contain data such as text, images, videos, or other user-created content. Examples: <code>notes.txt</code>, <code>image.png</code>.</li>
       <li><strong>Directories:</strong> contain entries that refer to other files and directories. Examples: <code>/home/user</code>, <code>/etc</code>.</li>
       <li><strong>Special files:</strong> represent devices and other system or inter-process communication resources. Examples: <code>/dev/sda</code>, <code>/dev/null</code>.</li>
@@ -315,7 +334,7 @@ drwxrwxr-x 2 ubuntu ubuntu 4096 Dec  9 07:08 parent_dir_02
     <h5><b>11. Special file types</b></h5>
     <hr />
     <p>Special files represent devices and communication endpoints in Linux. The notes group them into five types:</p>
-    <ol class="mx-4 mb-3">
+    <ol class="list-group list-group-flush mx-4 mb-3">
       <li><strong>Character files:</strong> represent devices that transfer data as a stream of characters. The notes give keyboard and mouse as examples.</li>
       <li><strong>Block files:</strong> represent block-oriented devices, commonly storage devices.</li>
       <li><strong>Links:</strong> associate a pathname with another file or inode. The two types noted are hard links and symbolic (soft) links.</li>
@@ -356,8 +375,119 @@ prw-rw-r--  1 root root  0     May 15 10:00  mypipe</textarea>
     <h5><b>12. Users and permissions — introduction</b></h5>
     <hr />
     <p>The source notes introduce this topic with the following principle:</p>
-    <blockquote class="blockquote mt-3">Every process and every file on this machine is owned by a user, and every user belongs to one or more groups.</blockquote>
-    <p>The uploaded notes stop at this introduction. Detailed user-management commands and permission-changing examples have not been added, so the document stays faithful to the source material.</p>
+    <blockquote class="blockquote mt-3">Users belong to groups, and group membership helps determine access to files and resources. Processes also run with user and group identities.</blockquote>
+    <h5 class="mt-3"><b>Why are groups required?</b></h5>
+    <p>Groups make it easier to manage access for people who need similar permissions. Instead of setting the same access for each user one by one, an administrator can assign permissions to a group and add the appropriate users to it.</p>
+    <ul class="list-group list-group-flush mx-4 mb-3">
+      <li><strong>Simpler administration:</strong> manage shared access in one place rather than updating every user separately.</li>
+      <li><strong>Consistent access:</strong> group members can receive the same permissions for shared files and directories.</li>
+      <li><strong>Easier changes:</strong> adding someone to or removing someone from a group updates which group permissions apply to them.</li>
+      <li><strong>Clear separation:</strong> different groups, such as <code>developers</code> and <code>admins</code>, can be given different levels of access.</li>
+    </ul>
+    <p>A user can belong to more than one group. A group by itself does not grant access; file permissions or other access rules determine what its members can do.</p>
+    <figure class="user-access-diagram" aria-labelledby="users-groups-caption">
+      <svg viewBox="0 0 800 480" role="img" aria-labelledby="users-groups-title users-groups-description" xmlns="http://www.w3.org/2000/svg">
+        <title id="users-groups-title">Users, groups, files, and processes</title>
+        <desc id="users-groups-description">Three example users connect to developer and administrator groups. Those groups connect to files and running processes.</desc>
+        <defs>
+          <marker id="access-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 z" fill="#8995a3" />
+          </marker>
+        </defs>
+        <text x="400" y="34" text-anchor="middle" fill="#203f32" font-size="20" font-weight="700" font-family="system-ui, sans-serif">USERS</text>
+        <g fill="#fff" stroke="#176b50" stroke-width="3">
+          <circle cx="150" cy="88" r="22"/><path d="M111 147c2-27 18-40 39-40s37 13 39 40z"/>
+          <circle cx="400" cy="88" r="22"/><path d="M361 147c2-27 18-40 39-40s37 13 39 40z"/>
+          <circle cx="650" cy="88" r="22"/><path d="M611 147c2-27 18-40 39-40s37 13 39 40z"/>
+        </g>
+        <g fill="#20242b" font-size="17" font-family="ui-monospace, monospace" text-anchor="middle">
+          <text x="150" y="174">alice</text><text x="400" y="174">bob</text><text x="650" y="174">charlie</text>
+        </g>
+        <g fill="none" stroke="#8995a3" stroke-width="2.5" stroke-dasharray="6 7" marker-end="url(#access-arrow)">
+          <path d="M150 184 C150 207 230 209 260 236"/><path d="M400 184 C400 207 330 209 300 236"/>
+          <path d="M400 184 C400 207 470 209 500 236"/><path d="M650 184 C650 207 570 209 540 236"/>
+        </g>
+        <text x="400" y="220" text-anchor="middle" fill="#203f32" font-size="20" font-weight="700" font-family="system-ui, sans-serif">GROUPS</text>
+        <g font-family="system-ui, sans-serif" font-size="18" font-weight="600" text-anchor="middle">
+          <rect x="150" y="240" width="220" height="66" rx="12" fill="#fff" stroke="#397da8" stroke-width="3"/>
+          <text x="260" y="281" fill="#285c7c">Developers</text>
+          <rect x="430" y="240" width="220" height="66" rx="12" fill="#fff" stroke="#7651a8" stroke-width="3"/>
+          <text x="540" y="281" fill="#60418a">Admins</text>
+        </g>
+        <g fill="none" stroke="#8995a3" stroke-width="2.5" stroke-dasharray="6 7" marker-end="url(#access-arrow)">
+          <path d="M260 307 V340 H130 V366"/><path d="M260 340 H265 V366"/><path d="M400 340 V366"/>
+          <path d="M540 307 V340 H535 V366"/><path d="M540 340 H670 V366"/>
+        </g>
+        <g stroke="#203f32" stroke-width="3" fill="#fff">
+          <path d="M89 370h48l18 18v46H89z M137 370v19h18 M101 402h39 M101 414h39"/>
+          <path d="M224 370h48l18 18v46H224z M272 370v19h18 M236 402h39 M236 414h39"/>
+          <path d="M359 370h48l18 18v46H359z M407 370v19h18 M371 402h39 M371 414h39"/>
+          <rect x="484" y="376" width="92" height="58" rx="7"/><path d="M484 391h92 M498 405l9 7-9 7 M514 419h20"/>
+          <rect x="619" y="376" width="92" height="58" rx="7"/><path d="M619 391h92 M633 405l9 7-9 7 M649 419h20"/>
+        </g>
+        <text x="400" y="466" text-anchor="middle" fill="#203f32" font-size="18" font-weight="700" font-family="system-ui, sans-serif">FILES &amp; PROCESSES</text>
+      </svg>
+      <figcaption id="users-groups-caption">Conceptual example: users can belong to groups, and permissions are checked when users or processes access resources. Actual group membership and permissions vary by system.</figcaption>
+    </figure>
+    <h5 class="mt-3"><b>What is a user account?</b></h5>
+    <p>Every Linux user is represented by an account that the system uses to recognize the user and determine their access. A user account:</p>
+    <ul class="list-group list-group-flush mx-4 mb-3">
+      <li>Has a username used to identify the account.</li>
+      <li>Uses password credentials for authentication when password login is enabled. On typical Ubuntu systems, the password hash is stored in <code>/etc/shadow</code>, not as plain text in <code>/etc/passwd</code>.</li>
+      <li>Has a numeric user ID (UID), which identifies the user on that system.</li>
+      <li>Is listed in the local account database at <code>/etc/passwd</code> (the path is <code>/etc</code>, not <code>/ect</code>).</li>
+      <li>Usually has a home directory, such as <code>/home/alice</code> for the user <code>alice</code>. System and service accounts may use a different home path or none.</li>
+    </ul>
+    <p><code>/etc</code> Full form “<b>Editable text configuration</b>”</p>
+    <p><code>/etc/passwd</code> contains the local user account records.</p>
+    <h6 class="mt-3"><b>Example <code>/etc/passwd</code> entries</b></h6>
+    <p>Use <code>getent passwd</code> to view account records from the system's configured account sources. To read the local file directly, use:</p>
+    <textarea class="code-editor">cat /etc/passwd</textarea>
+    <p>Example entries:</p>
+    <textarea class="code-editor">root:x:0:0:root:/root:/bin/bash
+alice:x:1001:1001:Alice:/home/alice:/bin/bash</textarea>
+    <p>Each line describes one account. The values are separated by colons. For the <code>alice</code> entry, the seven fields are:</p>
+    <ol class="list-group list-group-flush mx-4 mb-3">
+      <li><code>alice</code> — username.</li>
+      <li><code>x</code> — password placeholder; on systems using shadow passwords, the password hash is stored in <code>/etc/shadow</code>.</li>
+      <li><code>1001</code> — UID, the user's numeric identifier.</li>
+      <li><code>1001</code> — primary GID, the numeric identifier of the user's primary group.</li>
+      <li><code>Alice</code> — descriptive/comment field (often called the GECOS field).</li>
+      <li><code>/home/alice</code> — home directory.</li>
+      <li><code>/bin/bash</code> — login shell.</li>
+    </ol>
+    <p>This is an illustrative entry; actual usernames, IDs, groups, and shells vary by machine. On many Ubuntu systems, the <code>ubuntu</code> account has a home directory at <code>/home/ubuntu</code>.</p>
+    <p>To look up an account through the system's configured account sources, run:</p>
+    <textarea class="code-editor">getent passwd ubuntu</textarea>
+
+    <h5 class="mt-3"><b>Groups in Linux</b></h5>
+    <ul class="list-group list-group-flush mx-4 mb-3">
+      <li>A Linux group is a collection of users.</li>
+      <li>It's used to organize users based on common attributes such as role or function.</li>
+      <li>Each group has a unique identifier called the GID.</li>
+      <li>The information about a group is stored in the /etc/group file.</li>
+    </ul>
+    
+    
+    <h5 class="mt-3"><b>Group records in <code>/etc/group</code></b></h5>
+    <p>The <code>/etc/group</code> file contains one colon-separated record for each local group. Its fields are <code>group_name:password:GID:user_list</code>. The GID is the group's numeric identifier, and the final field is a comma-separated list of users who are members of that group.</p>
+    <p>View the local group file with:</p>
+    <textarea class="code-editor">cat /etc/group</textarea>
+    <p>Example records based on the diagram:</p>
+    <textarea class="code-editor">root:x:0:
+developers:x:1001:alice,bob,charlie
+admins:x:1002:david,emma
+devops:x:1003:alice,david
+students:x:1004:emma,charlie</textarea>
+    <p>For example, <code>developers:x:1001:alice,bob,charlie</code> means the group is named <code>developers</code>, has GID <code>1001</code>, and lists alice, bob, and charlie as members.</p>
+    <ul class="list-group list-group-flush mx-4 mb-3">
+      <li>The second field is a legacy group-password field; <code>x</code> is a common placeholder. Group passwords are rarely used.</li>
+      <li>The final member list usually represents supplementary group memberships. A user's primary group is recorded by GID in that user's <code>/etc/passwd</code> entry, so the two files should be read together.</li>
+      <li>Group names and GIDs in this example are illustrative and may differ on another machine.</li>
+    </ul>
+    <p>Look up a group through the system's configured account sources with:</p>
+    <textarea class="code-editor">getent group developers</textarea>
+    <p>This note introduces account and group records; commands for creating users and changing permissions are not included yet.</p>
   </section>
 
   <footer>

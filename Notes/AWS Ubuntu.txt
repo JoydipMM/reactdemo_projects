@@ -1,0 +1,278 @@
+private key permission : 
+--------------------------------------------------
+chmod 400 "H:/Collections/Key/Linux Test 02.pem"
+
+Connect to your instance using its Public DNS
+---------------------------------------------------
+ssh -i "H:/Collections/Key/Linux Test 02.pem" ubuntu@ec2-13-221-111-189.compute-1.amazonaws.com
+
+
+ubuntu version -> lsb_release -a
+----------------------------------------
+No LSB modules are available.
+Distributor ID: Ubuntu
+Description:    Ubuntu 26.04.1 LTS
+Release:        26.04
+Codename:       resolute
+
+
+kernel version -> uname -r
+----------------------------------------
+7.0.0-1021-aws
+
+
+ubuntu@ip-172-31-28-12:~$
+------------------------------------------------
+ubuntu -> username | @ip-172-31-28-12 -> Host name | :~ -> Directory | $ => user access / # -> Root access
+
+
+
+whoami -> ubuntu version
+uptime -> check how long the server is running
+
+exit from server -> exit
+
+ls -> list
+ls -a -> hidden directory
+
+pwd -> present working directory
+change directory -> cd directoryname/
+back to previous directory -> cd ..
+back to root -> cd /
+root folder's directories ->  bin  boot  dev  etc  home  lib  lib64  lost+found  media  mnt  opt  proc  root  run  sbin  snap  srv  sys  tmp  usr  var
+
+
+goto home -> cd home
+goto home > ubuntu -> cd /home/ubuntu [ this is absolute path ] [absolute path always start with "/" forward slash ]
+
+relative path:
+---------------------------------
+make a folder name "parent" in ubuntu user directory -> mkdir parent
+view created directory -> ls
+goto "parent" directory with relative path -> cd parent
+goto "parent" directory with absolute path -> cd  /home/ubuntu/parent/
+back to home directory -> cd ~
+move forward or backward between last directory.
+Example: 
+current position -> /home/ubuntu/
+
+Absolute path:
+--------------------------------
+if we use cd /parent -> that means we try to go "parent" directory in root folder
+
+home/ubuntu -> .bash_logout  .bashrc  .cache  .profile  .ssh 
+goto .ssh -> cd .ssh
+~/.ssh$ -> ls -> result: authorized_keys [ this is a file where we get authorized public key of current user ( here user is ubuntu ) ]
+to view authorized_keys -> cat authorized_keys
+
+file sysytem:
+--------------------------------
+create directory -> mkdir directoryname
+delete directory -> rmdir directoryname
+
+create file -> touch filename
+delete file -> rm filename
+read file -> cat filename
+write in file -> echo "content" > filename [ this command will replace the exiting content with new content ]
+write new content in file -> echo "content" >> filename [ this command will help to add new content with exiting content ]
+
+print any content -> echo "print this content"
+
+
+overwrite content in file -> echo "World" filename(same name what we created)
+add new content after previous content -> echo "our world" >> filename(same name what we created)
+
+re-direction oparator
+----------------------------------------
+add content in file with re-direction oparator -> echo "Hello" > filename [this will create the file and add the contnet inside this file]
+view file content -> cat filename
+
+create a directory in user folder ( ubuntu ) from a sub directory of user folder( folder_01 )
+present working directory is -> home/ubuntu/folder_01
+Now to create a directory in user folder we can use absolute path -> mkdir /home/ubuntu/folder_02
+
+copy, rename, move file
+--------------------------------
+currently we have following file and folders:
+parent_dir_01  parent_dir_02  txt_01.txt  txt_02.txt
+
+copy file: ------------------------
+Now I want to copy txt_01.txt file into parent_dir_01 with copy_txt_01.txt file name
+copy a file from one directory to another directory -> cp /home/ubuntu/txt_01.txt /home/ubuntu/parent_dir_01/copy_txt_01.txt
+check -> ls /home/ubuntu/parent_dir_01 -> result: copy_txt_01.txt
+
+move file: ----------------------
+Now I want to move txt_02.txt file into parent_dir_02 -> mv /home/ubuntu/txt_02.txt /home/ubuntu/parent_dir_02/
+check -> ls /home/ubuntu/parent_dir_02/
+result -> txt_02.txt
+
+** for file rename we use mv command because in Linux don't have any rename option
+*** in Linux file and folder name is case sensitive. Example: user.txt and User.txt both are different, same for directories
+
+
+Everything is a file in Linux
+-------------------------------------------------
+Every object in Linux can be considered to be a type of file, for example, even a directory is a special type of file
+
+There are three types of files
+-------------------------------------------
+1. Regular File: Contains data such as text, images, videos or any user-created content.
+Example: notes.txt, image.png
+
+2. Directory: A special file that contains a list of other files and directories.
+Example: /home/user, /etc
+
+3. Special Files: Represent devices, pipes, sockets, terminals and other system resources
+Example: /dev/sda, /dev/null 
+
+view long list with permission, date ect
+--------------------------------------------
+ls -l
+
+Result: ----------------------
+total 8
+-rw-rw-r-- 1 ubuntu ubuntu    0 Dec  9 07:02 copy_txt_01.txt
+drwxrwxr-x 2 ubuntu ubuntu 4096 Dec  9 06:59 parent_dir_01
+drwxrwxr-x 2 ubuntu ubuntu 4096 Dec  9 07:08 parent_dir_02
+-rw-rw-r-- 1 ubuntu ubuntu    0 Dec  9 06:11 txt_01.txt
+
+
+Special Files
+-------------------------------------------
+Special files are a unique set of files that represent devices and communication endpoints in Linux.
+They are again categorised into five other file types.
+
+Five Types of Special Files
+--------------------------------------------
+1. Character Files
+2. Block Files
+3. Links
+4. Sockets
+5. Named Pipes
+
+
+1. Character Files
+- These files represent devices under the /dev file system.
+- Examples include the devices such as the keyboard and mouse.
+2. Block Files
+- These files represent block devices located under /dev/ file system.
+- Examples include the harddisks and RAM.
+3. Links
+- Link in Linux is a way to associate two or more file names to the same set of file data.
+- There are two types of links:
+  - Hard Link (Deleting one link will delete data)
+  - Soft Link (Like Shortcuts & deleting soft links doesn't affect data in actual file)
+4. Sockets
+- A socket is a special file that enables communication between two processes.
+5. Named Pipes
+- The Named Pipes is a special type of file that allows connecting one process as an input to another.
+- The data flow in a pipe is unidirectional from the first process to the second.
+
+Example:------------------------
+$ ls -l /dev
+
+crw-rw----  1 root root  1, 3  May 15 10:00  keyboard
+brw-rw----  1 root root  8, 0  May 15 10:00  sda
+lrwxrwxrwx  1 root root  11   May 15 10:00   myfile -> /home/user/file
+srwxrwxrwx  1 root root  0    May 15 10:00   mysocket
+prw-rw-r--  1 root root  0    May 15 10:00   mypipe
+
+command - ls -l /home/ubuntu/
+-rw-rw-r-- 1 ubuntu ubuntu    0 Dec  9 07:02 copy_txt_01.txt    normal file
+drwxrwxr-x 2 ubuntu ubuntu 4096 Dec  9 06:59 parent_dir_01      Directory
+drwxrwxr-x 2 ubuntu ubuntu 4096 Dec  9 07:08 parent_dir_02      Directory
+-rw-rw-r-- 1 ubuntu ubuntu    0 Dec  9 06:11 txt_01.txt         normal file
+
+full view of hidden files for that we use -la ----------
+command - ls -la /home/ubuntu/
+drwxr-x--- 6 ubuntu ubuntu 4096 Dec  9 07:08 .
+drwxr-xr-x 3 root   root   4096 Dec  9 04:29 ..
+-rw------- 1 ubuntu ubuntu  682 Dec  9 06:02 .bash_history
+-rw-r--r-- 1 ubuntu ubuntu  220 Feb 13  2026 .bash_logout
+-rw-r--r-- 1 ubuntu ubuntu 3771 Feb 13  2026 .bashrc
+drwx------ 2 ubuntu ubuntu 4096 Dec  9 04:30 .cache
+-rw-r--r-- 1 ubuntu ubuntu  807 Feb 13  2026 .profile
+drwx------ 2 ubuntu ubuntu 4096 Dec  9 04:29 .ssh
+-rw-rw-r-- 1 ubuntu ubuntu    0 Dec  9 07:02 copy_txt_01.txt
+drwxrwxr-x 2 ubuntu ubuntu 4096 Dec  9 06:59 parent_dir_01
+drwxrwxr-x 2 ubuntu ubuntu 4096 Dec  9 07:08 parent_dir_02
+-rw-rw-r-- 1 ubuntu ubuntu    0 Dec  9 06:11 txt_01.txt
+
+
+
+users & permissions
+-------------------------------------------------
+Every process and every file on this machine is owned by a user, and every user belogs to one or more groups.
+
+One user can part of multiple groups
+
+What is a Account?
+-------------------------------------------------
+Every user in Linux has an associate account.
+The user account maintains information as the username and password used to log into the system.
+The user account also contains identifier called UID which is unique for each user in the system.
+The information about a user account is stored in the /ect/passwd file.
+Every account has it's own home directory : /home/alice
+
+/ etc -> editable text configuration
+/etc/password -> add some example.
+
+note: UID of root user always will be 0
+
+
+Groups in Linux
+------------------------------------------------
+A Linux group is a collection of users.
+it's used to organize users based on common attributes such as role or function.
+Each group has a unique identifier called the GID
+The information about a group is stored in the /etc/group file.
+
+
+
+Listing Logged-in Users
+-------------------------------------------------
+To see the list of users currently logged into the system, use the who command.
+
+Command: $ who
+
+The who command shows the users who are currently logged in along with their terminal, login time and activity
+
+
+
+Login History
+-------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
