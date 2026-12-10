@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Personal AWS EC2 Ubuntu and Linux command notes.">
+  <title>AWS Ubuntu & Linux Notes</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .contents-nav .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 4px 6px 4px 0;
+      padding: 8px 13px;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      background: #f8f9fa;
+      color: #176b50;
+      font-weight: 600;
+      transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .15s ease;
+    }
+    .contents-nav .nav-link:hover {
+      border-color: #176b50;
+      background: #e8ede5;
+      color: #203f32;
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+    .contents-nav .nav-link:focus-visible {
+      outline: 3px solid rgba(23, 107, 80, .3);
+      outline-offset: 2px;
+    }
+    .contents-nav .badge {
+      background: #203f32;
+      color: #fff;
+    }
+  </style>
+
+</head>
+<body>
+<main>
+  <hr />
+  <h2><b>AWS Ubuntu &amp; Linux Notes</b></h2>
+  <p>Connecting to an EC2 instance, navigating Ubuntu, managing files, understanding Linux file types, and an introduction to users and permissions.</p>
+  <hr />
+
+  <nav class="contents-nav mb-4" aria-label="Table of contents">
+    <h5 class="mt-3"><b>Contents</b></h5>
+    <ul class="nav nav-pills flex-wrap">
+    <li class="nav-item"><a class="nav-link" href="#connect"><span class="badge badge-primary mr-1">01</span> Connect to an EC2 instance</a></li>
+    <li class="nav-item"><a class="nav-link" href="#system"><span class="badge badge-primary mr-1">02</span> Check Ubuntu and kernel versions</a></li>
+    <li class="nav-item"><a class="nav-link" href="#prompt"><span class="badge badge-primary mr-1">03</span> Understand the terminal prompt</a></li>
+    <li class="nav-item"><a class="nav-link" href="#navigation"><span class="badge badge-primary mr-1">04</span> Basic commands and directories</a></li>
+    <li class="nav-item"><a class="nav-link" href="#paths"><span class="badge badge-primary mr-1">05</span> Absolute and relative paths</a></li>
+    <li class="nav-item"><a class="nav-link" href="#files"><span class="badge badge-primary mr-1">06</span> File and directory operations</a></li>
+    <li class="nav-item"><a class="nav-link" href="#redirect"><span class="badge badge-primary mr-1">07</span> Echo and output redirection</a></li>
+    <li class="nav-item"><a class="nav-link" href="#copy-move"><span class="badge badge-primary mr-1">08</span> Copy, move, and rename</a></li>
+    <li class="nav-item"><a class="nav-link" href="#file-types"><span class="badge badge-primary mr-1">09</span> Everything is a file</a></li>
+    <li class="nav-item"><a class="nav-link" href="#listing"><span class="badge badge-primary mr-1">10</span> List files and understand output</a></li>
+    <li class="nav-item"><a class="nav-link" href="#special"><span class="badge badge-primary mr-1">11</span> Special file types</a></li>
+    <li class="nav-item"><a class="nav-link" href="#users"><span class="badge badge-primary mr-1">12</span> Users and permissions</a></li>
+    </ul>
+  </nav>
+
+  <section id="connect">
+    <hr />
+    <h5><b>01. Connect to an AWS EC2 instance</b></h5>
+    <hr />
+    <p>Before connecting to an EC2 Linux instance with SSH, set restrictive permissions on the downloaded private key file.</p>
+    <h5 class="mt-3"><b>Set private key permissions</b></h5>
+    <textarea id="editor">chmod 400 "H:/Collections/Key/Linux Test 02.pem"</textarea>
+    <p><code>chmod 400</code> gives the file read permission to its owner and removes permissions for the group and others. SSH expects the private key not to be accessible by other users.</p>
+    <h5 class="mt-3"><b>Connect using the instance's Public DNS</b></h5>
+    <textarea class="code-editor">ssh -i "H:/Collections/Key/Linux Test 02.pem" ubuntu@ec2-13-221-111-189.compute-1.amazonaws.com</textarea>
+    <blockquote class="blockquote mt-3">
+      <strong>Command breakdown</strong>
+      <ul class="list-group list-group-flush mx-4 mb-3">
+        <li><code>ssh</code> — starts a Secure Shell connection.</li>
+        <li><code>-i</code> — specifies the identity/private-key file.</li>
+        <li><code>ubuntu</code> — the login username for this Ubuntu instance.</li>
+        <li><code>Public DNS</code> — the public hostname assigned to the EC2 instance.</li>
+      </ul>
+    </blockquote>
+  </section>
+
+  <section id="system">
+    <hr />
+    <h5><b>02. Check Ubuntu and kernel versions</b></h5>
+    <hr />
+    <h5 class="mt-3"><b>Ubuntu distribution details</b></h5>
+    <textarea class="code-editor">lsb_release -a</textarea>
+    <p>Output recorded in the notes:</p>
+    <textarea class="code-editor">No LSB modules are available.
+Distributor ID: Ubuntu
+Description:    Ubuntu 26.04.1 LTS
+Release:        26.04
+Codename:       resolute</textarea>
+    <h5 class="mt-3"><b>Linux kernel version</b></h5>
+    <textarea class="code-editor">uname -r</textarea>
+    <textarea class="code-editor">7.0.0-1021-aws</textarea>
+    <p>The kernel version identifies the running Linux kernel; the distribution information identifies the Ubuntu release.</p>
+  </section>
+
+  <section id="prompt">
+    <hr />
+    <h5><b>03. Understand the terminal prompt</b></h5>
+    <hr />
+    <textarea class="code-editor">ubuntu@ip-172-31-28-12:~$</textarea>
+    <table class="table table-bordered">
+      <thead><tr><th>Part</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>ubuntu</code></td><td>Current username.</td></tr>
+        <tr><td><code>ip-172-31-28-12</code></td><td>Hostname of the machine.</td></tr>
+        <tr><td><code>~</code></td><td>Current directory; here it represents the user's home directory.</td></tr>
+        <tr><td><code>$</code></td><td>Common prompt symbol for a regular user.</td></tr>
+        <tr><td><code>#</code></td><td>Common prompt symbol for the root user.</td></tr>
+      </tbody>
+    </table>
+    <h5 class="mt-3"><b>Useful identity and session commands</b></h5>
+    <textarea class="code-editor">whoami    # Display the current username
+uptime    # Show how long the system has been running
+exit      # Exit the remote shell session</textarea>
+    <blockquote class="blockquote mt-3"><strong>Small correction:</strong> <code>whoami</code> displays the current username; it does not display the Ubuntu version.</blockquote>
+  </section>
+
+  <section id="navigation">
+    <hr />
+    <h5><b>04. Basic commands and directory navigation</b></h5>
+    <hr />
+    <table class="table table-bordered">
+      <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>ls</code></td><td>List files and directories.</td></tr>
+        <tr><td><code>ls -a</code></td><td>Include hidden entries.</td></tr>
+        <tr><td><code>pwd</code></td><td>Print the present working directory.</td></tr>
+        <tr><td><code>cd directoryname/</code></td><td>Change to the specified directory.</td></tr>
+        <tr><td><code>cd ..</code></td><td>Move to the parent directory.</td></tr>
+        <tr><td><code>cd /</code></td><td>Move to the filesystem root directory.</td></tr>
+        <tr><td><code>cd ~</code></td><td>Move to the current user's home directory.</td></tr>
+        <tr><td><code>cd /home/ubuntu</code></td><td>Move to the Ubuntu user's home directory using an absolute path.</td></tr>
+        <tr><td><code>exit</code></td><td>Exit the current SSH shell.</td></tr>
+      </tbody>
+    </table>
+    <h5 class="mt-3"><b>Common top-level directories</b></h5>
+    <textarea class="code-editor">/
+├── bin
+├── boot
+├── dev
+├── etc
+├── home
+├── lib
+├── lib64
+├── lost+found
+├── media
+├── mnt
+├── opt
+├── proc
+├── root
+├── run
+├── sbin
+├── snap
+├── srv
+├── sys
+├── tmp
+├── usr
+└── var</textarea>
+    <p>These are directories located directly under the filesystem root, <code>/</code>.</p>
+  </section>
+
+  <section id="paths">
+    <hr />
+    <h5><b>05. Absolute path vs relative path</b></h5>
+    <hr />
+    <h5 class="mt-3"><b>Absolute path</b></h5>
+    <p>An absolute path starts from the filesystem root, so it begins with <code>/</code>.</p>
+    <textarea class="code-editor">cd /home/ubuntu
+cd /home/ubuntu/parent/</textarea>
+    <p>For example, <code>cd /parent</code> means a directory named <code>parent</code> directly under <code>/</code>, not under <code>/home/ubuntu</code>.</p>
+    <h5 class="mt-3"><b>Relative path</b></h5>
+    <p>A relative path is interpreted from the current working directory.</p>
+    <textarea class="code-editor"># Assume the current directory is /home/ubuntu
+mkdir parent
+ls
+cd parent
+cd ..</textarea>
+    <h5 class="mt-3"><b>Home directory and hidden SSH files</b></h5>
+    <textarea class="code-editor">cd ~
+cd .ssh
+ls
+cat authorized_keys</textarea>
+    <p>The <code>~/.ssh/authorized_keys</code> file contains public keys authorized to authenticate as that user, subject to the SSH server configuration.</p>
+  </section>
+
+  <section id="files">
+    <hr />
+    <h5><b>06. File and directory operations</b></h5>
+    <hr />
+    <table class="table table-bordered">
+      <thead><tr><th>Task</th><th>Command</th></tr></thead>
+      <tbody>
+        <tr><td>Create a directory</td><td><code>mkdir directoryname</code></td></tr>
+        <tr><td>Remove an empty directory</td><td><code>rmdir directoryname</code></td></tr>
+        <tr><td>Create an empty file (or update its timestamp)</td><td><code>touch filename</code></td></tr>
+        <tr><td>Delete a file</td><td><code>rm filename</code></td></tr>
+        <tr><td>Read/display a file</td><td><code>cat filename</code></td></tr>
+        <tr><td>Print text in the terminal</td><td><code>echo "print this content"</code></td></tr>
+      </tbody>
+    </table>
+    <h5 class="mt-3"><b>Create a directory from another directory</b></h5>
+    <p>If the current directory is <code>/home/ubuntu/folder_01</code>, use an absolute path to create a sibling directory under <code>/home/ubuntu</code>:</p>
+    <textarea class="code-editor">mkdir /home/ubuntu/folder_02</textarea>
+    <blockquote class="blockquote mt-3"><strong>Be careful with deletion:</strong> <code>rm</code> deletes files. Check the path before running destructive commands, especially when using elevated privileges.</blockquote>
+  </section>
+
+  <section id="redirect">
+    <hr />
+    <h5><b>07. Echo and output redirection</b></h5>
+    <hr />
+    <p>The redirection operators <code>&gt;</code> and <code>&gt;&gt;</code> send command output into a file.</p>
+    <h5 class="mt-3"><b>Overwrite or create a file with <code>&gt;</code></b></h5>
+    <textarea class="code-editor">echo "Hello" > filename
+cat filename</textarea>
+    <p>If the file does not exist, the shell creates it. If it already exists, its previous content is replaced.</p>
+    <h5 class="mt-3"><b>Append content with <code>&gt;&gt;</code></b></h5>
+    <textarea class="code-editor">echo "our world" >> filename
+cat filename</textarea>
+    <p>This adds the new text at the end of the existing file without replacing its previous content.</p>
+    <blockquote class="blockquote mt-3">
+      <strong>Remember</strong>
+      <ul class="list-group list-group-flush mx-4 mb-3">
+        <li><code>&gt;</code> — create or overwrite.</li>
+        <li><code>&gt;&gt;</code> — create if needed, otherwise append.</li>
+      </ul>
+    </blockquote>
+  </section>
+
+  <section id="copy-move">
+    <hr />
+    <h5><b>08. Copy, move, and rename files</b></h5>
+    <hr />
+    <p>Example starting items:</p>
+    <textarea class="code-editor">parent_dir_01  parent_dir_02  txt_01.txt  txt_02.txt</textarea>
+    <h5 class="mt-3"><b>Copy a file with <code>cp</code></b></h5>
+    <p>Copy <code>txt_01.txt</code> into <code>parent_dir_01</code> and give the copied file a new name:</p>
+    <textarea class="code-editor">cp /home/ubuntu/txt_01.txt /home/ubuntu/parent_dir_01/copy_txt_01.txt
+
+ls /home/ubuntu/parent_dir_01</textarea>
+    <p>Expected file in the destination: <code>copy_txt_01.txt</code>. The original file remains in its original location.</p>
+    <h5 class="mt-3"><b>Move a file with <code>mv</code></b></h5>
+    <textarea class="code-editor">mv /home/ubuntu/txt_02.txt /home/ubuntu/parent_dir_02/
+
+ls /home/ubuntu/parent_dir_02/</textarea>
+    <p>The file is moved from its original location into <code>parent_dir_02</code>.</p>
+    <h5 class="mt-3"><b>Rename a file with <code>mv</code></b></h5>
+    <p>Linux commonly uses <code>mv</code> to rename a file:</p>
+    <textarea class="code-editor">mv old_name.txt new_name.txt</textarea>
+    <blockquote class="blockquote mt-3"><strong>Case sensitivity:</strong> Linux filenames and directory names are case-sensitive. For example, <code>user.txt</code> and <code>User.txt</code> are different names.</blockquote>
+  </section>
+
+  <section id="file-types">
+    <hr />
+    <h5><b>09. Everything is a file in Linux</b></h5>
+    <hr />
+    <p>Linux presents many system resources through a file-like interface. A directory is also represented as a special kind of file.</p>
+    <h5 class="mt-3"><b>Three broad file categories</b></h5>
+    <ol class="mx-4 mb-3">
+      <li><strong>Regular files:</strong> contain data such as text, images, videos, or other user-created content. Examples: <code>notes.txt</code>, <code>image.png</code>.</li>
+      <li><strong>Directories:</strong> contain entries that refer to other files and directories. Examples: <code>/home/user</code>, <code>/etc</code>.</li>
+      <li><strong>Special files:</strong> represent devices and other system or inter-process communication resources. Examples: <code>/dev/sda</code>, <code>/dev/null</code>.</li>
+    </ol>
+  </section>
+
+  <section id="listing">
+    <hr />
+    <h5><b>10. List files and understand the output</b></h5>
+    <hr />
+    <h5 class="mt-3"><b>Long listing format</b></h5>
+    <textarea class="code-editor">ls -l</textarea>
+    <p>This displays details such as file type and permissions, link count, owner, group, size, modification time, and name.</p>
+    <textarea class="code-editor">total 8
+-rw-rw-r-- 1 ubuntu ubuntu    0 Dec  9 07:02 copy_txt_01.txt
+drwxrwxr-x 2 ubuntu ubuntu 4096 Dec  9 06:59 parent_dir_01
+drwxrwxr-x 2 ubuntu ubuntu 4096 Dec  9 07:08 parent_dir_02
+-rw-rw-r-- 1 ubuntu ubuntu    0 Dec  9 06:11 txt_01.txt</textarea>
+    <h5 class="mt-3"><b>Show hidden entries as well</b></h5>
+    <textarea class="code-editor">ls -la /home/ubuntu/</textarea>
+    <p>Example output from the notes:</p>
+    <textarea class="code-editor">drwxr-x--- 6 ubuntu ubuntu 4096 Dec  9 07:08 .
+drwxr-xr-x 3 root   root   4096 Dec  9 04:29 ..
+-rw------- 1 ubuntu ubuntu  682 Dec  9 06:02 .bash_history
+-rw-r--r-- 1 ubuntu ubuntu  220 Feb 13  2026 .bash_logout
+-rw-r--r-- 1 ubuntu ubuntu 3771 Feb 13  2026 .bashrc
+drwx------ 2 ubuntu ubuntu 4096 Dec  9 04:30 .cache
+-rw-r--r-- 1 ubuntu ubuntu  807 Feb 13  2026 .profile
+drwx------ 2 ubuntu ubuntu 4096 Dec  9 04:29 .ssh
+-rw-rw-r-- 1 ubuntu ubuntu    0 Dec  9 07:02 copy_txt_01.txt
+drwxrwxr-x 2 ubuntu ubuntu 4096 Dec  9 06:59 parent_dir_01
+drwxrwxr-x 2 ubuntu ubuntu 4096 Dec  9 07:08 parent_dir_02
+-rw-rw-r-- 1 ubuntu ubuntu    0 Dec  9 06:11 txt_01.txt</textarea>
+    <p>Names beginning with a dot, such as <code>.bashrc</code> and <code>.ssh</code>, are hidden by convention and are included by <code>ls -a</code>.</p>
+    <h5 class="mt-3"><b>Reading a long-listing entry</b></h5>
+    <textarea class="code-editor">-rw-rw-r-- 1 ubuntu ubuntu 0 Dec 9 07:02 copy_txt_01.txt
+│└─┬─┘   │   │      │     │          └─ Name
+│ │     │   │      │     └─ Modification date/time
+│ │     │   │      └─ Size in bytes
+│ │     │   └─ Group
+│ │     └─ Owner
+│ └─ Link count
+└─ File type + permission bits</textarea>
+  </section>
+
+  <section id="special">
+    <hr />
+    <h5><b>11. Special file types</b></h5>
+    <hr />
+    <p>Special files represent devices and communication endpoints in Linux. The notes group them into five types:</p>
+    <ol class="mx-4 mb-3">
+      <li><strong>Character files:</strong> represent devices that transfer data as a stream of characters. The notes give keyboard and mouse as examples.</li>
+      <li><strong>Block files:</strong> represent block-oriented devices, commonly storage devices.</li>
+      <li><strong>Links:</strong> associate a pathname with another file or inode. The two types noted are hard links and symbolic (soft) links.</li>
+      <li><strong>Sockets:</strong> provide an endpoint for communication between processes.</li>
+      <li><strong>Named pipes (FIFOs):</strong> allow one process to pass data to another through a filesystem entry; data is read in the order written.</li>
+    </ol>
+    <h5 class="mt-3"><b>Hard links and symbolic links</b></h5>
+    <ul class="list-group list-group-flush mx-4 mb-3">
+      <li><strong>Hard link:</strong> another directory entry for the same inode. Removing one hard link does not remove the file's data while another hard link still exists.</li>
+      <li><strong>Symbolic (soft) link:</strong> a separate file that points to a target path, similar to a shortcut. Removing the symbolic link does not delete the target.</li>
+    </ul>
+    <h5 class="mt-3"><b>Inspect special files</b></h5>
+    <textarea class="code-editor">ls -l /dev</textarea>
+    <p>Illustrative examples from the notes:</p>
+    <textarea class="code-editor">crw-rw----  1 root root  1, 3  May 15 10:00  keyboard
+brw-rw----  1 root root  8, 0  May 15 10:00  sda
+lrwxrwxrwx  1 root root  11    May 15 10:00  myfile -> /home/user/file
+srwxrwxrwx  1 root root  0     May 15 10:00  mysocket
+prw-rw-r--  1 root root  0     May 15 10:00  mypipe</textarea>
+    <p>The first character in the long listing indicates the entry type:</p>
+    <table class="table table-bordered">
+      <thead><tr><th>Prefix</th><th>Type</th></tr></thead>
+      <tbody>
+        <tr><td><code>-</code></td><td>Regular file</td></tr>
+        <tr><td><code>d</code></td><td>Directory</td></tr>
+        <tr><td><code>c</code></td><td>Character device</td></tr>
+        <tr><td><code>b</code></td><td>Block device</td></tr>
+        <tr><td><code>l</code></td><td>Symbolic link</td></tr>
+        <tr><td><code>s</code></td><td>Socket</td></tr>
+        <tr><td><code>p</code></td><td>Named pipe (FIFO)</td></tr>
+      </tbody>
+    </table>
+    <blockquote class="blockquote mt-3"><strong>Clarification to the original note:</strong> deleting one hard-link name does not automatically delete the underlying data if another hard link still refers to the same inode. The data is released when no hard links remain and no process is still holding it open.</blockquote>
+  </section>
+
+  <section id="users">
+    <hr />
+    <h5><b>12. Users and permissions — introduction</b></h5>
+    <hr />
+    <p>The source notes introduce this topic with the following principle:</p>
+    <blockquote class="blockquote mt-3">Every process and every file on this machine is owned by a user, and every user belongs to one or more groups.</blockquote>
+    <p>The uploaded notes stop at this introduction. Detailed user-management commands and permission-changing examples have not been added, so the document stays faithful to the source material.</p>
+  </section>
+
+  <footer>
+    <p><strong>Study note:</strong> This document is organized from the supplied <em>AWS Ubuntu.txt</em> notes and follows the section-and-code-example style of the supplied React interview HTML reference. Small factual clarifications are explicitly labelled.</p>
+  </footer>
+</main>
+  <script src="assets/js/codemirror/codemirror.min.js"></script>
+  <script src="assets/js/codemirror/javascript.min.js"></script>
+  <script src="assets/js/common-script.js"></script>
+</body>
+</html>
