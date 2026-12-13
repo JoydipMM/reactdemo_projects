@@ -199,6 +199,12 @@ drwxrwxr-x 2 ubuntu ubuntu 4096 Dec  9 07:08 parent_dir_02
 -rw-rw-r-- 1 ubuntu ubuntu    0 Dec  9 06:11 txt_01.txt
 
 
+-rwx r-x ---
+- Regular file
+rwx -> Owner permissions
+r-x -> Group permissions
+--- -> Other permissions
+
 
 users & permissions
 -------------------------------------------------
@@ -241,17 +247,347 @@ The who command shows the users who are currently logged in along with their ter
 
 Login History
 -------------------------------------------------
+The Last command display the record of all logged-in users. It also shows date and time when the system was rebooted.
+
+command: $ last
+
+The last command shows the login history of users and also records the system reboot events.
+
+
+
+Type of user accounts:
+------------------------------------------------------
+
+1. User Accounts
+- Refers to individual people who need access to the Linux System.
+
+2. Superuser Account
+- It is the root which has UID=0.
+- The superuser has unrestricted access and control over the system, including other users.
+
+3. System Accounts
+- System accounts are usually created during OS installation.
+- These are for use by software and services that will not run as the superuser.
+- UID for system accounts is usually under 100 or between 500-1000.
+- System accounts usually don’t have a dedicated home directory.
+- Examples: SSHD and mail user.
+
+4. Service Accounts
+- Created when services are installed in Linux.
+- For example, an nginx service makes use of a service account called nginx.
+
+
+SUDO:
+-------------------------------------------------------
+
+sudo command offers another approach to giving users administrative access.
+The default configuration for sudo is defined under the /etc/sudoers file.
+Only users listed in the /etc/sudoers file can make use of the sudo command for privilege escalation.
+With sudo enabled, we can eliminate the need for ever logging in as a root user directly. This can be done by setting nologin shell.
+
+Create user: sudo useradd test-user
+Create Group: sudo groupadd test-group
+assign selected user to selected group: sudo usermod -aG test-group test-user [-aG => append Group]
+
+Check group:  sudo cat /etc/group
+Result:
+...
+ubuntu:x:1000:
+test-group:x:1001:test-user
+test-user:x:1002:
+
+
+sudo groupadd developers
+sudo cat /etc/group  -> Result: developers:x:1003: [1003 -  group ID]
+sudo adduser developer-01 -> it will ask for password and re-enter password, name etc.
+sudo cat /etc/group 
+Result-> 
+developers:x:1003:
+developer-01:x:1004:
+
+cd /home
+ls
+Result: developer-01  ubuntu
+
+cat /etc/passwd
+result: developer-01:x:1004:1004:Dev 01,,,:/home/developer-01:/bin/bash
+
+developer-01 -> username
+1004:1004 -> userID:GroupID [ by default when we create any user then Linux automatically assigned that user in same name of username. So we are seeing this here also ]
+/home/developer-01 -> home directory of this user
+/bin/bash -> we are using bash shell
+
+Now we put developer-01 user into developers group. For that:
+sudo usermod -aG developers developer-01 
+[ usermod -> use for modify user, -aG -> Append in a secondary group, developers -> destination group name, developer-01 -> which user ]
+
+to check with particular user name:
+grep developer-01 /etc/passwd
+[ grep -> use for grab actual username, developer-01 -> username, /etc/passwd -> from password file in editable text configuration directory  ] 
+Result: developer-01:x:1004:1004:Dev 01,,,:/home/developer-01:/bin/bash
+
+to check user from group:
+grep developers /etc/group
+Result: developers:x:1003:developer-01
+
+
+
+Reading ls -l Output
+-----------------------------------------------------
+The ls -l command shows detailed information about files and directories.
+
+
+
+Example:------------------------
+$ ls -l /dev
+
+crw-rw----  1 root root  1, 3  May 15 10:00  keyboard
+brw-rw----  1 root root  8, 0  May 15 10:00  sda
+lrwxrwxrwx  1 root root  11   May 15 10:00   myfile -> /home/user/file
+srwxrwxrwx  1 root root  0    May 15 10:00   mysocket
+prw-rw-r--  1 root root  0    May 15 10:00   mypipe
+
+command - ls -l /home/ubuntu/
+------------------------------------
+-rw-rw-r-- 1 ubuntu ubuntu    0 Dec  9 07:02 copy_txt_01.txt    normal file
+drwxrwxr-x 2 ubuntu ubuntu 4096 Dec  9 06:59 parent_dir_01      Directory
+drwxrwxr-x 2 ubuntu ubuntu 4096 Dec  9 07:08 parent_dir_02      Directory
+-rw-rw-r-- 1 ubuntu ubuntu    0 Dec  9 06:11 txt_01.txt         normal file
+
+Files and directory detailed info
+------------------------------------
+-rwx r-x ---
+- Regular file
+rwx -> Owner permissions
+r-x -> Group permissions
+--- -> Other permissions
+
+Permission Types: r, w, x
+-------------------------------------
+Linux permissions are represented by three characters: r -> Read (4), w -> Write (2), x -> Execute (1)
+
+permission    Meaning     Octal Value    Example
+-----------   --------    ------------   -----------------
+r 	      Read        4              r--, r-x, rw-
+              view the contents of a file or list a directory
+
+w             Write       2              -w-, rw-, rwx
+              Modify the contents of a file or create/delete files in a directory
+
+x             Execute     1              --x, r-x, rwx
+              Run a file as a program or access a directory
+
+-          No Permission  0               ---
+              No access
+
+Octal Notation:
+--------------------------------------------------------
+Each permission has a numeric value
+Add the values to get the overall permission
+
+
+Permission set     Calculation                       Octal
+----------------------------------------------------------
+rwx               4 (r) + 2 (w) + 1 (x) = 7            7
+r-x               4 (r) + 0 (-) + 1 (x) = 5            5
+rw-               4 (r) + 2 (w) + 0 (-) = 6            6
+r--               4 (r) + 0 (-) + 0 (-) = 4            4
+---               0 (-) + 0 (-) + 0 (-) = 0            0
+
+
+Quick Example:
+----------------------------------------------------------
+
+-       rwx  -  r-x      ---      ->   7      5      0
+File    Owner   Group    Others        Owner  Group  Others
+Type    (7)     (5)      (0)
+
+Linux checks permissions in this order:
+----------------------------------------------------------
+1. Owner  ->  2. Group  ->  3. Others
+
+
+Modify the permission / owner
+-----------------------------------------------------------
+ 
+touch notes.txt
+ls -l
+
+total 0
+-rw-rw-r-- 1 ubuntu ubuntu 0 Dec 13 14:03 notes.txt
+
+mkdir ubuntu-config
+ls -l
+total 4
+-rw-rw-r-- 1 ubuntu ubuntu    0 Dec 13 14:03 notes.txt
+drwxrwxr-x 2 ubuntu ubuntu 4096 Dec 13 14:07 ubuntu-config
+
+Now I want to change the permission of ubuntu-config directory
+--------------------------------------------------------------
+Here we want to remove execute permission from user, remove all access from group and others
+chmod 600 ubuntu-config/
+
+now if we access "ubuntu-config" directory :
+command: ls -l ubuntu-config/
+Result: total 0
+Because we remove the execute permission for user 
+
+Now I want to change the only group of "notes.txt"
+---------------------------------------------------
+current: -rw-rw-r-- 1 ubuntu ubuntu    0 Dec 13 14:03 notes.txt [ here ubuntu ubuntu => user/owner group ]
+command: sudo chown :travel-design-group notes.txt
+Command : ls -l
+after change: -rw-rw-r-- 1 ubuntu travel-design-group    0 Dec 13 14:03 notes.txt [ here ubuntu travel-design-group => user/owner group ]
+
+Now I want to change user and group both of "notes.txt"
+----------------------------------------------------
+Command : sudo chown travel-design-user-01:travel-design-group notes.txt
+Command : ls -l
+Result: -rw-rw-r-- 1 travel-design-user-01 travel-design-group    0 Dec 13 14:03 notes.txt
+
+Now I want to change only user of "notes.txt"
+----------------------------------------------------
+Command : sudo chown travel-design-user-01 notes.txt
+Command : ls -l
+result : -rw-rw-r-- 1 travel-design-user-01 ubuntu    0 Dec 13 14:03 notes.txt
+
+
+-----------------------------------------
+Give server access to a specific user:
+------------------------------------------
+1. cd /home -> back to home
+
+2. ls -l travel-design-user-01/ -> try to access "travel-design-user-01" user
+result -> ls: cannot open directory 'travel-design-user-01/': Permission denied -> because we are ubuntu user
+So we use sudo like below:
+
+3. sudo ls -l travel-design-user-01/ 
+Result -> total 0
+
+4. Now We try to access .ssh file. [ .ssh file is always avialable in every user directory. In this file we have the public key of the user ] [/home/<username>/.ssh]
+For example we see our ubuntu user .ssh file:
+- ls -la ubuntu/ => [ -la full detail of hidden file. .ssh file is a hidden file ]
+Result: 
+total 32
+drwxr-x--- 5 ubuntu                ubuntu 4096 Dec 13 14:07 .
+drwxr-xr-x 5 root                  root   4096 Dec 13 13:52 ..
+-rw-r--r-- 1 ubuntu                ubuntu  220 Feb 13  2026 .bash_logout
+-rw-r--r-- 1 ubuntu                ubuntu 3771 Feb 13  2026 .bashrc
+drwx------ 2 ubuntu                ubuntu 4096 Dec 13 13:49 .cache
+-rw-r--r-- 1 ubuntu                ubuntu  807 Feb 13  2026 .profile
+drwx------ 2 ubuntu                ubuntu 4096 Dec 13 13:48 .ssh
+-rw-rw-r-- 1 travel-design-user-01 ubuntu    0 Dec 13 14:03 notes.txt
+drwxrwxr-- 2 ubuntu                ubuntu 4096 Dec 13 14:07 ubuntu-config
+
+5. Now we create .ssh directory in "travel-design-user-01"
+command: sudo mkdir travel-design-user-01/.ssh
+Check the .ssh file
+command:  sudo ls -la travel-design-user-01/
+Result: 
+total 24
+...
+drwxr-xr-x 2 root                  root                  4096 Dec 13 15:26 .ssh
+Note: we see that the user and the group is root of newly created .ssh directory.
+
+6. So we need to change the user and group to "travel-design-user-01" of .ssh directory.
+Command: sudo chown travel-design-user-01:travel-design-user-01 travel-design-user-01/.ssh
+Check the changes:
+command:  sudo ls -la travel-design-user-01/
+Result:
+total 24
+...
+drwxr-xr-x 2 travel-design-user-01 travel-design-user-01 4096 Dec 13 15:26 .ssh
+
+7. Now we change the .ssh file permission to 700. Because only "travel-design-user-01" user/owner can access this .ssh directory
+command: sudo chmod 700 travel-design-user-01/.ssh
+check command: sudo ls -la travel-design-user-01/
+Result:
+total 24
+...
+drwx------ 2 travel-design-user-01 travel-design-user-01 4096 Dec 13 15:26 .ssh
+
+8.Now we required to create key pair for public and private key for "travel-design-user-01" this user. 
+In Linux public key are stored in .ssh/authorized_keys. So we need to create this "authorized_keys" file
+Command: 
+sudo touch /home/travel-design-user-01/.ssh/authorized_keys
+sudo ls -la travel-design-user-01/.ssh/
+Result:
+total 8
+...
+-rw-r--r-- 1 root                  root                     0 Dec 13 15:42 authorized_keys
+
+9. Change the permission of owner "authorized_keys"
+Command: sudo chown travel-design-user-01:travel-design-user-01 /home/travel-design-user-01/.ssh/authorized_keys
+check command: sudo ls -la /home/travel-design-user-01/.ssh/authorized_keys
+Result:
+-rw-r--r-- 1 travel-design-user-01 travel-design-user-01 108 Dec 13 16:16 /home/travel-design-user-01/.ssh/authorized_keys
+
+10. create public and private key of "travel-design-user-01" in our local system and save in "authorized_keys" file.
+10.1 -> open a new bash terminal
+command: ssh-keygen -t ed25519 -C "hello@traveldesignuser.com" -f ~/.ssh/travel-design-user-01
+Result: 
+$ ssh-keygen -t ed25519 -C "hello@traveldesignuser.com" -f ~/.ssh/travel-design-user-01
+Generating public/private ed25519 key pair.
+Enter passphrase for "/c/Users/joydi/.ssh/travel-design-user-01" (empty for no passphrase): [empty -> press enter]
+Enter same passphrase again: [empty -> press enter]
+Your identification has been saved in /c/Users/joydi/.ssh/travel-design-user-01
+Your public key has been saved in /c/Users/joydi/.ssh/travel-design-user-01.pub
+The key fingerprint is:
+SHA256:O2Npv9hBS3PQeXS9gvGFpNIVKTwRWelN/lpZN+cTRGk hello@traveldesignuser.com
+The key's randomart image is:
++--[ED25519 256]--+
+|          .o*=B.+|
+|          .Bo* E.|
+|         ..oX O .|
+|          .o = *+|
+|        S + . ..O|
+|         = +   o+|
+|        B o    o.|
+|       o * .  .  |
+|        . +.     |
++----[SHA256]-----+
+
+
+In above line we get the public key id "/c/Users/joydi/.ssh/travel-design-user-01.pub"
+10.2 -> To view public key:
+Command: cat /c/Users/joydi/.ssh/travel-design-user-01.pub
+Result: 
+ssh-ed25519 A...GK4S hello@traveldesignuser.com
+
+10.3 -> 
+copy this full line and paste in authorized_keys using below command
+command: sudo vi /home/travel-design-user-01/.ssh/authorized_keys
+it will open bash text editor.
+press "i" for insert above key ( ssh-ed25519 A...GK4S hello@traveldesignuser.com )
+press "Esc" button for exit INSERT mode
+press :wq for save the file and exit [ use :q! for exit without save file ]
+press ENTER
+
+we can see the public key by this command:
+Command: sudo cat /home/travel-design-user-01/.ssh/authorized_keys
+Result: ssh-ed25519 A...GK4S hello@traveldesignuser.com
+
+11. Open a new bash shell
+11.01 -> goto saved public key .ssh folder. We get this when we create key in our local system. 
+For us the location is /c/Users/joydi/.ssh/
+11.02 -> command: cd /c/Users/joydi/.ssh/
+11.03 -> we are now to .ssh folder in our local system
+11.04 -> hide keys from public -> Command: chmod 400 "Linux Test 02.pem"
+11.05 -> Now to connect server we use 
+Command: ssh -i "travel-design-user-01" travel-design-user-01@ec2-44-223-2-42.compute-1.amazonaws.com
+[ here ---> ssh -i "travel-design-user-01" -> travel-design-user-01 this stored in our local .ssh director ]
+If all good we will connect to server with "travel-design-user-01" username
+
+12. To check command: pwd
+Result: /home/travel-design-user-01
 
 
 
 
-
-
-
-
-
-
-
+chmod 400 "H:/Collections/Key/Linux Test 02.pem"
+ssh -i ".ssh/travel-design-user-01" ubuntu@ec2-44-223-2-42.compute-1.amazonaws.com
+ssh -i "travel-design-user-01" travel-design-user-01@ec2-44-223-2-42.compute-1.amazonaws.com
+ssh -i "travel-dev-user-01" travel-dev-user-01@ec2-44-223-2-42.compute-1.amazonaws.com
 
 
 

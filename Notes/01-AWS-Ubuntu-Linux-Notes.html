@@ -327,6 +327,108 @@ drwxrwxr-x 2 ubuntu ubuntu 4096 Dec  9 07:08 parent_dir_02
 │ │     └─ Owner
 │ └─ Link count
 └─ File type + permission bits</textarea>
+    <h5 class="mt-3"><b>Permission symbols: <code>r</code>, <code>w</code>, and <code>x</code></b></h5>
+    <p>The last nine characters in a long listing are three permission groups: owner, group, and others. Each group can have read (<code>r</code>), write (<code>w</code>), and execute/search (<code>x</code>) permission.</p>
+    <table class="table table-bordered">
+      <thead><tr><th>Symbol</th><th>Value</th><th>For a file</th><th>For a directory</th></tr></thead>
+      <tbody>
+        <tr><td><code>r</code></td><td>4</td><td>Read the file's contents.</td><td>List names in the directory (search permission is also needed to access entries).</td></tr>
+        <tr><td><code>w</code></td><td>2</td><td>Modify the file's contents.</td><td>Create, remove, or rename entries (normally together with <code>x</code>).</td></tr>
+        <tr><td><code>x</code></td><td>1</td><td>Run the file as a program, when it is an executable.</td><td>Search or traverse the directory to access entries by name.</td></tr>
+        <tr><td><code>-</code></td><td>0</td><td>No permission for that operation.</td><td>No permission for that operation.</td></tr>
+      </tbody>
+    </table>
+    <h5 class="mt-3"><b>Octal permission values</b></h5>
+    <p>Add the values of <code>r</code>, <code>w</code>, and <code>x</code> within each three-character group. The resulting digits represent owner, group, and others, in that order.</p>
+    <table class="table table-bordered">
+      <thead><tr><th>Permission group</th><th>Calculation</th><th>Octal digit</th></tr></thead>
+      <tbody>
+        <tr><td><code>rwx</code></td><td>4 + 2 + 1</td><td>7</td></tr>
+        <tr><td><code>rw-</code></td><td>4 + 2 + 0</td><td>6</td></tr>
+        <tr><td><code>r-x</code></td><td>4 + 0 + 1</td><td>5</td></tr>
+        <tr><td><code>r--</code></td><td>4 + 0 + 0</td><td>4</td></tr>
+        <tr><td><code>-wx</code></td><td>0 + 2 + 1</td><td>3</td></tr>
+        <tr><td><code>-w-</code></td><td>0 + 2 + 0</td><td>2</td></tr>
+        <tr><td><code>--x</code></td><td>0 + 0 + 1</td><td>1</td></tr>
+        <tr><td><code>---</code></td><td>0 + 0 + 0</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <h6 class="mt-3"><b>Example: <code>-rwxr-x---</code></b></h6>
+    <ul class="list-group list-group-flush mx-4 mb-3">
+      <li>The first <code>-</code> identifies a regular file; it is not part of the permission digits.</li>
+      <li><code>rwx</code> gives the owner value <code>7</code>.</li>
+      <li><code>r-x</code> gives the group value <code>5</code>.</li>
+      <li><code>---</code> gives others value <code>0</code>.</li>
+    </ul>
+    <p>So the permissions are written as octal <code>750</code>. Linux uses the owner bits when the process user owns the file; otherwise it uses the group bits if one of the process's groups matches the file's group; if neither matches, it uses the others bits. These classes are not combined.</p>
+
+    <h5 class="mt-3"><b><code>chmod</code>: change file permissions</b></h5>
+    <p>Use <code>chmod</code> to change read, write, and execute permissions for a file or directory.</p>
+    <h6 class="mt-3"><b>Syntax</b></h6>
+    <textarea class="code-editor">chmod [mode] file_or_directory</textarea>
+    <p>The mode can be numeric (octal) or symbolic.</p>
+
+    <h6 class="mt-3"><b>Permission modes</b></h6>
+    <ul class="list-group list-group-flush mx-4 mb-3">
+      <li><strong>Numeric mode:</strong> uses octal digits from <code>0</code> to <code>7</code>. Each digit sets permissions for owner, group, or others. The <code>r</code>, <code>w</code>, and <code>x</code> values are shown in the reference above.</li>
+      <li><strong>Symbolic mode:</strong> uses <code>u</code> (owner), <code>g</code> (group), <code>o</code> (others), and <code>a</code> (all), together with <code>+</code> to add, <code>-</code> to remove, or <code>=</code> to set permissions exactly.</li>
+    </ul>
+    <textarea class="code-editor">chmod u+x script.sh     # Add execute permission for the owner
+chmod g-w file.txt      # Remove write permission from the group
+chmod o=r file.txt      # Set others' permission to read only
+chmod a+r file.txt      # Add read permission for everyone</textarea>
+
+    <h6 class="mt-3"><b>Reading an octal mode</b></h6>
+    <textarea class="code-editor">rwx  r-x  ---
+ 7    5    0
+
+750 = rwxr-x---</textarea>
+    <p>Each digit describes one class in this order: owner, group, others. For example, <code>750</code> gives the owner full access, the group read and execute access, and others no access.</p>
+
+    <h6 class="mt-3"><b>Common numeric mode examples</b></h6>
+    <table class="table table-bordered">
+      <thead><tr><th>Command</th><th>Meaning</th><th>Result shown by <code>ls -l</code></th></tr></thead>
+      <tbody>
+        <tr><td><code>chmod 700 file.sh</code></td><td>Full access for the owner only.</td><td><code>-rwx------</code></td></tr>
+        <tr><td><code>chmod 644 file.txt</code></td><td>Owner can read and write; group and others can read.</td><td><code>-rw-r--r--</code></td></tr>
+        <tr><td><code>chmod 750 script.sh</code></td><td>Owner has full access; group can read and execute; others have no access.</td><td><code>-rwxr-x---</code></td></tr>
+        <tr><td><code>chmod 755 script.sh</code></td><td>Owner has full access; group and others can read and execute.</td><td><code>-rwxr-xr-x</code></td></tr>
+        <tr><td><code>chmod 660 file.txt</code></td><td>Owner and group can read and write; others have no access.</td><td><code>-rw-rw----</code></td></tr>
+        <tr><td><code>chmod 777 file.sh</code></td><td>Everyone can read, write, and execute.</td><td><code>-rwxrwxrwx</code></td></tr>
+      </tbody>
+    </table>
+    <blockquote class="blockquote mt-3"><strong>Important:</strong> Be careful with <code>777</code>. It gives every user read, write, and execute permission, which can create a security risk.</blockquote>
+
+    <h5 class="mt-3"><b><code>chown</code>: change file ownership</b></h5>
+    <p>Use <code>chown</code> to change the owner, the group, or both for a file or directory.</p>
+    <h6 class="mt-3"><b>Syntax</b></h6>
+    <textarea class="code-editor">chown [owner][:group] file_or_directory</textarea>
+    <ul class="list-group list-group-flush mx-4 mb-3">
+      <li><code>owner:group</code> changes both the owner and group.</li>
+      <li><code>owner</code> changes the owner and leaves the group unchanged.</li>
+      <li><code>:group</code> changes only the group and leaves the owner unchanged.</li>
+      <li><code>-R</code> applies the change recursively to a directory tree.</li>
+    </ul>
+
+    <h6 class="mt-3"><b>Common <code>chown</code> examples</b></h6>
+    <div class="table-responsive">
+      <table class="table table-bordered">
+        <thead><tr><th>Command</th><th>Meaning</th><th>Before → after</th></tr></thead>
+        <tbody>
+          <tr><td><code>sudo chown bob:developers file.txt</code></td><td>Change owner to <code>bob</code> and group to <code>developers</code>.</td><td><code>alice:staff</code> → <code>bob:developers</code></td></tr>
+          <tr><td><code>sudo chown bob file.txt</code></td><td>Change owner to <code>bob</code>; keep the group unchanged.</td><td><code>alice:staff</code> → <code>bob:staff</code></td></tr>
+          <tr><td><code>sudo chown :developers file.txt</code></td><td>Change group to <code>developers</code>; keep the owner unchanged.</td><td><code>alice:staff</code> → <code>alice:developers</code></td></tr>
+          <tr><td><code>sudo chown -R bob:developers project/</code></td><td>Change owner and group recursively for the project directory and its contents.</td><td>Items in <code>project/</code> → <code>bob:developers</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h6 class="mt-3"><b>Check owner and group</b></h6>
+    <textarea class="code-editor">ls -l file.txt</textarea>
+    <p>In <code>ls -l</code> output, the owner and group appear after the link count. For example:</p>
+    <textarea class="code-editor">-rw-r--r-- 1 bob developers 120 Dec 12 10:00 file.txt
+                 ↑    ↑
+               owner  group</textarea>
+    <blockquote class="blockquote mt-3"><strong>Permissions:</strong> changing a file's owner generally requires root privileges or the appropriate capability. A file owner may be allowed to change the group to one they belong to; using <code>sudo</code> is common when the required permission is not available. Apply <code>-R</code> carefully because it affects every item in the selected directory tree.</blockquote>
   </section>
 
   <section id="special">
@@ -372,7 +474,7 @@ prw-rw-r--  1 root root  0     May 15 10:00  mypipe</textarea>
 
   <section id="users">
     <hr />
-    <h5><b>12. Users and permissions — introduction</b></h5>
+    <h5><b>12. Users and permissions</b></h5>
     <hr />
     <p>The source notes introduce this topic with the following principle:</p>
     <blockquote class="blockquote mt-3">Users belong to groups, and group membership helps determine access to files and resources. Processes also run with user and group identities.</blockquote>
@@ -438,7 +540,7 @@ prw-rw-r--  1 root root  0     May 15 10:00  mypipe</textarea>
       <li>Is listed in the local account database at <code>/etc/passwd</code> (the path is <code>/etc</code>, not <code>/ect</code>).</li>
       <li>Usually has a home directory, such as <code>/home/alice</code> for the user <code>alice</code>. System and service accounts may use a different home path or none.</li>
     </ul>
-    <p><code>/etc</code> Full form “<b>Editable text configuration</b>”</p>
+    <p><code>/etc</code> is traditionally short for “et cetera.” “Editable text configuration” can help remember its modern purpose, but it is a mnemonic rather than the historical expansion.</p>
     <p><code>/etc/passwd</code> contains the local user account records.</p>
     <h6 class="mt-3"><b>Example <code>/etc/passwd</code> entries</b></h6>
     <p>Use <code>getent passwd</code> to view account records from the system's configured account sources. To read the local file directly, use:</p>
@@ -487,12 +589,60 @@ students:x:1004:emma,charlie</textarea>
     </ul>
     <p>Look up a group through the system's configured account sources with:</p>
     <textarea class="code-editor">getent group developers</textarea>
-    <p>This note introduces account and group records; commands for creating users and changing permissions are not included yet.</p>
+    <h5 class="mt-3"><b>Types of Linux accounts</b></h5>
+    <ul class="list-group list-group-flush mx-4 mb-3">
+      <li><strong>Regular user accounts:</strong> identities used by people to sign in and work on the system.</li>
+      <li><strong>Superuser account:</strong> the <code>root</code> account has UID <code>0</code> and broad administrative control over the system.</li>
+      <li><strong>System accounts:</strong> accounts commonly created for operating-system components and background tasks rather than interactive users.</li>
+      <li><strong>Service accounts:</strong> identities used to run services such as a web server. These are often also system accounts and may be configured without an interactive login shell.</li>
+    </ul>
+    <p>UID ranges for regular and system accounts depend on the distribution and its configuration; avoid assuming one fixed range.</p>
+
+    <h5 class="mt-3"><b>See logged-in users and login history</b></h5>
+    <p>Use <code>who</code> to show users currently logged in, including their terminals and login times:</p>
+    <textarea class="code-editor">who</textarea>
+    <p>Use <code>last</code> to review recorded login sessions. Its output can also include system reboot events and depends on the available login history:</p>
+    <textarea class="code-editor">last</textarea>
+
+    <h5 class="mt-3"><b>Administrative access with <code>sudo</code></b></h5>
+    <p><code>sudo</code> runs a command with elevated privileges when the system's sudo policy permits the user to do so. Rules are commonly configured in <code>/etc/sudoers</code> and files under <code>/etc/sudoers.d</code>; access may be granted to individual users or groups.</p>
+    <textarea class="code-editor">sudo command</textarea>
+    <p>Use <code>visudo</code> to edit sudo policy because it checks the configuration for syntax errors. On Ubuntu, membership in the <code>sudo</code> group commonly grants administrative access when the matching policy rule is enabled. Using <code>sudo</code> for specific commands avoids the need to sign in directly as <code>root</code>.</p>
+    <blockquote class="blockquote mt-3">A service account that should not be used for interactive sign-in can be assigned a non-login shell such as <code>/usr/sbin/nologin</code>. This is separate from configuring <code>sudo</code> access.</blockquote>
+
+    <h5 class="mt-3"><b>Create a group and add a user</b></h5>
+    <p>This Ubuntu example creates a group, creates a user account, then adds that user to the group as a supplementary member:</p>
+    <textarea class="code-editor">sudo groupadd developers
+sudo adduser developer-01
+sudo usermod -aG developers developer-01</textarea>
+    <p>The lower-level <code>useradd</code> command is another option. Use <code>-m</code> to request a home directory, then set a password separately if password authentication is needed:</p>
+    <textarea class="code-editor">sudo useradd -m test-user
+sudo passwd test-user</textarea>
+    <ul class="list-group list-group-flush mx-4 mb-3">
+      <li><code>groupadd</code> creates the group. The system assigns an available GID unless one is explicitly specified.</li>
+      <li><code>adduser</code> interactively creates the account and, with the usual Ubuntu defaults, prompts for a password and account details and creates a home directory.</li>
+      <li><code>usermod -aG</code> appends the user to a supplementary group. Keeping <code>-a</code> avoids replacing the user's existing supplementary group memberships.</li>
+    </ul>
+    <p>Verify the account, its group memberships, and the group record with:</p>
+    <textarea class="code-editor">id developer-01
+getent passwd developer-01
+getent group developers</textarea>
+    <p>The allocated UID, GID, and exact account fields vary by system. The sample values elsewhere in this note are illustrative.</p>
+    <p>This section now covers account and group records, basic lookups, and introductory user and group administration.</p>
   </section>
 
   <footer>
     <p><strong>Study note:</strong> This document is organized from the supplied <em>AWS Ubuntu.txt</em> notes and follows the section-and-code-example style of the supplied React interview HTML reference. Small factual clarifications are explicitly labelled.</p>
   </footer>
+
+
+
+
+
+
+
+
+  
 </main>
   <script src="assets/js/codemirror/codemirror.min.js"></script>
   <script src="assets/js/codemirror/javascript.min.js"></script>
