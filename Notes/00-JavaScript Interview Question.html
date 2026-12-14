@@ -177,6 +177,180 @@ Return 21</textarea>
 <br/> 
 
 
+
+
+<hr />
+<h5><b>What is <code>Type Coercion</code> and <code>Type Conversion</code> in JavaScript</b></h5>
+<hr />
+<p>In JavaScript, Type Coercion and Type Conversion refer to changing a value from one data type to another.</p>
+<p><b>For example:</b></p>
+<ul class="list-group list-group-flush mx-4 mb-3">
+    <li>String → Number</li>
+    <li>Number → String</li>
+    <li>String → Boolean</li>
+    <li>Boolean → Number</li>
+    <li>Number → Boolean</li>
+    <li>Boolean → String</li>
+</ul>
+<p><i>The main difference is who performs the conversion: the <code>developer</code> or <code>JavaScript</code> itself.</i></p>
+
+<code class="mt-4 d-block"><b>1. Type Conversion (Explicit Conversion)</b></code>
+<p><b>Type Conversion</b> is the process of manually converting a value from one data type to another. In other words, the developer explicitly tells JavaScript which data type to convert a value into.</p>
+<p class="mt-3"><b>JavaScript provides built-in methods and constructors such as:</b></p>
+<ul class="list-group list-group-flush mx-4 mb-3">
+<li><code>String()</code> - Converts a value to a string.</li>
+<li><code>Number()</code> - Converts a value to a number.</li>
+<li><code>Boolean()</code> - Converts a value to a boolean.</li>
+<li><code>parseInt()</code> - Converts a string to an integer.</li>
+<li><code>parseFloat()</code> - Converts a string to a floating-point number.</li>
+</ul>
+
+<p class="mt-3"><b>Example 1: String to Number</b></p>
+<textarea class="code-editor">let value = "100";
+let result = Number(value);
+console.log(result);        // 100
+console.log(typeof result); // "number"</textarea>
+<p><b>Explanation:</b>
+  <ul class="list-group list-group-flush mx-4 mb-3">
+    <li>Initially, value contains a string "100".</li>
+    <li>Number(value) explicitly converts the string into a number.</li>
+    <li>The result is 100, whose type is number.</li>
+  </ul>
+</p>
+
+<p class="mt-3"><b>Example 2: Number to String</b></p>
+<textarea class="code-editor">let value = 100;
+let result = String(value);
+console.log(result);        // "100"
+console.log(typeof result); // "string"</textarea>
+
+<p class="mt-3"><b>Example 3: String to Boolean</b></p>
+<textarea class="code-editor">let value = "Hello";
+let result = Boolean(value);
+console.log(result);        // true
+console.log(typeof result); // "boolean"</textarea>
+
+<p class="mt-3"><b>Example 4: parseInt() and parseFloat()</b></p>
+<textarea class="code-editor">let value1 = "100px";
+  let value2 = "10.50";
+  console.log(parseInt(value1));   // 100
+  console.log(parseFloat(value2)); // 10.5</textarea>
+  
+<p class="mt-3"><b>Example 4: Number() and parseInt() behave differently.</b></p>
+<textarea class="code-editor">console.log(Number("100px"));   // NaN
+console.log(parseInt("100px")); // 100
+
+console.log(Number("10.50"));   // 10.5
+console.log(parseInt("10.50")); // 10</textarea>
+<p>The main difference is:</p>  
+<ul>
+  <li>
+    <code><b>Number()</b></code> converts the entire string into a number. If the complete string is not a valid numeric representation, it returns <code><b>NaN</b></code>.
+<textarea class="code-editor">console.log(Number("100px")); // NaN
+console.log(Number("10.50"));  // 10.5
+console.log(Number("100")); // 100</textarea>  
+  </li>
+  <li>
+    <code><b>parseInt()</b></code> reads the string from left to right and extracts an <code><b>integer</b></code>. <i>It stops when it encounters a character that cannot be part of the integer</i>.
+<textarea class="code-editor">console.log(parseInt("100")); // 100
+console.log(parseInt("100px")); // 100
+console.log(parseInt("Rs100")); // NaN
+// for the last one, it returns NaN because the string starts with a non-numeric character. So it stops reading at the first non-numeric character.</textarea>
+</textarea>
+  </li>
+</ul>
+
+
+
+<code class="mt-4 d-block"><b>2. Type Coercion (Implicit Conversion)</b></code>
+<p><b>Type Coercion</b> is the automatic conversion of one data type into another by JavaScript during an operation or expression. <i>In other words, JavaScript automatically converts a value when it needs compatible types to perform an operation.</i></p>
+<p>The developer does not explicitly perform the conversion.</p>
+
+<p class="mt-3"><b>Example 1: String + Number</b></p>
+<textarea class="code-editor">let result = "100" + 50;
+console.log(result);        // "10050"
+console.log(typeof result); // "string"</textarea>
+
+<p class="mt-2"><b>Explanation:</b></p>
+<ol class="list-group list-group-flush mx-4 mb-3">
+  <li><code><b>"100"</b></code> is a string.</li>
+  <li><code><b>50</b></code> is a number.</li>
+  <li>JavaScript converts <code><b>50</b></code> into a string.</li>
+  <li>The <code><b>+</b></code> operator performs string concatenation.</li>
+</ol>
+<p class="mt-2"><b>Result:</b></p>
+<textarea class="code-editor">"100" + "50" = "10050"</textarea>
+
+
+<p class="mt-3"><b>Example 2: String - Number</b></p>
+<textarea class="code-editor">let result = "100" - 50;
+console.log(result);        // 50
+console.log(typeof result); // "number"</textarea>
+
+<p class="mt-2"><b>Explanation:</b></p>
+<ol class="list-group list-group-flush mx-4 mb-3">
+  <li><code><b>"100"</b></code> is a string.</li>
+  <li><code><b>50</b></code> is a number.</li>
+  <li>JavaScript converts <code><b>100</b></code> into a number.</li>
+  <li>The <code><b>+</b></code> operator performs string concatenation.</li>
+</ol>
+<blockquote class="blockquote mt-3">
+  <code class="mark" style="width:100%; display:inline-block">
+    <b>Important Note: Why 100 is converted into a number?</b> 
+    <p>Because, The <b>-, *,</b> and <b>/</b> operators generally convert numeric strings into numbers, whereas <b>+</b> can perform string concatenation.</p>
+  </code>
+</blockquote>
+<p class="mt-2"><b>Result:</b></p>
+<textarea class="code-editor">100 - 50 = 50</textarea>
+
+
+
+<p class="mt-3"><b>Example 3: Boolean + Number</b></p>
+<textarea class="code-editor">console.log(true + 10);  // 11
+console.log(false + 10); // 10</textarea>
+<p class="mt-2"><b>JavaScript converts:</b></p>
+<ol class="list-group list-group-flush mx-4 mb-3">
+  <li><code><b>true</b></code> is converted to <code><b>1</b></code>.</li>
+  <li><code><b>false</b></code> is converted to <code><b>0</b></code>.</li>
+</ol>
+<p><b>As Result:</b></p>
+<textarea class="code-editor">1 + 10 = 11
+0 + 10 = 10</textarea>
+
+
+<p class="mt-3"><b>Example 4: Equality Operator (==)</b></p>
+<textarea class="code-editor">console.log(10 == "10");  // true
+console.log(10 === "10"); // false</textarea>
+<p class="mt-2"><b>Explanation:</b></p>
+<p><b>Loose Equality (==)</b><br/>
+JavaScript performs type coercion when comparing compatible values.</p>
+<textarea class="code-editor">10 == "10" // true
+// JavaScript converts "10" into 10 before comparison.</textarea>
+
+<p class="mt-2"><b>Strict Equality (===)</b><br/>
+JavaScript does not perform type coercion for strict equality.</p>
+<textarea class="code-editor">10 === "10" // false
+// The values have different data types, so the result is false.</textarea>
+
+
+
+<h5 class="mt-4"><b>Common Interview Tricky Examples</b></h5>
+<textarea class="code-editor">console.log([] + []);       // ""
+console.log([] + {});       // "[object Object]"
+console.log({} + []);       // Depends on parsing context
+console.log(true + true);   // 2
+console.log("10" + true);   // "10true"
+console.log("10" - true);   // 9
+console.log(null == undefined);  // true
+console.log(null === undefined); // false
+console.log([] == false);   // true</textarea>
+
+<br/> 
+
+
+
+
+
 <hr />
 <h5><b>How Does JavaScript Execute Code?</b></h5>
 <hr />
