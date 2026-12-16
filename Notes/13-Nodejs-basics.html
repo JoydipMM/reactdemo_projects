@@ -12,6 +12,18 @@
 <h2><b>Node.js Basic</b></h2>
 <hr />
 <p><b>Node.js</b> is a <b>JavaScript</b> runtime environment that allows you to run <b>JavaScript</b> code outside of a web browser, most commonly on servers. <b>Node.js</b> provides an environment where JavaScript can run directly on your computer or a server. It is built on the Chrome V8 JavaScript engine and is widely used for building web servers, APIs, real-time applications, and command-line tools.</p>
+
+<p>Node.js allows developers to use JavaScript on the server side to build backend applications, REST APIs, real-time applications, and other server-side services.</p>
+
+<br/>
+
+<hr/>
+<h5><b>Why was Node.js created?</b></h5>
+<hr/>
+<p>Before Node.js, JavaScript was mainly designed to run in browsers. Developers needed a way to execute JavaScript outside browsers so they could use it for server-side programming. In 2009, Ryan Dahl introduced Node.js. One of the major goals was to build a system capable of handling many simultaneous connections efficiently without creating a separate thread for every request. <i>Node.js uses an <b>event-driven, non-blocking I/O architecture</b> to achieve this</i>.</p>
+
+
+
 <br/>
 
 <hr/>
@@ -26,53 +38,107 @@ JavaScript code in Node.js runs on a single main thread, but Node.js itself is n
 <br/>
 
 <hr/>
+<h5><b>What is I/O?</b></h5>
+<hr/>
+<p>I/O stands for Input/Output. It refers to operations where an application communicates with external resources.</p>
+<p class="mt-3"><b>Example</b></p>
+<ul class="list-group list-group-flush mx-4">
+  <li>Reading or writing files.</li>
+  <li>Making HTTP/API requests.</li>
+  <li>Querying a database (MongoDB, MySQL, PostgreSQL).</li>
+  <li>Reading data from or writing data to a network socket.</li>
+</ul>
+<p><b>I/O operations</b> are generally slower than CPU operations because they depend on external resources such as disks, networks, and database servers.</p>
+<br/>
+
+<hr/>
+<h5><b>What is Blocking I/O?</b></h5>
+<hr/>
+<p><b>Blocking I/O</b> means that when an operation starts, the execution of the current thread waits until that operation finishes. During this waiting period, the thread cannot continue executing subsequent JavaScript statements.</p>
+<p class="mt-3"><b>Example</b></p>
+<textarea class="code-editor">const fs = require("fs");
+
+console.log("1. Start");
+
+const data = fs.readFileSync("file.txt", "utf8");
+
+console.log("2. File reading completed");
+
+console.log(data);
+
+console.log("3. End");</textarea>
+<p class="mt-3"><b>Execution order:</b></p>
+<textarea class="code-editor">1. Start
+     |
+     v
+Read file synchronously
+     |
+     | (JavaScript waits)
+     |
+     v
+File reading completed
+     |
+     v
+Display file content
+     |
+     v
+3. End</textarea>
+<p>Here, <b>readFileSync()</b> blocks the JavaScript execution until the file is completely read.<br/>
+If the operation takes 5 seconds, the JavaScript thread remains blocked for those 5 seconds.</p>
+
+
+<br/>
+
+<hr/>
 <h5><b>What is Non-Blocking I/O?</b></h5>
 <hr/>
-<p><b>Non-blocking I/O</b> means that Node.js does not wait for an input/output operation <i>(file, database, network, API, etc.)</i> to finish before executing the next line of code.</p>
-<p class="mt-3"><b>Blocking Example</b></p>
-<textarea class="code-editor">
-const fs = require("fs");
-const data = fs.readFileSync("file.txt", "utf8");
-console.log(data);
-console.log("Program Finished");
-
-// Execution
-Read file
-⬇
-Wait until file is completely read
-⬇
-Print file
-⬇
-Print "Program Finished"</textarea>
-    <p>The application stops until the file is completely read.</p>
-    <p>This is Blocking I/O.</p>
-    
+<p><b>Non-blocking I/O</b> means that Node.js starts an I/O operation and does not wait for it to finish before continuing with other JavaScript execution. Instead, Node.js arranges for the result to be handled when the operation completes.</p>
 <p class="mt-3"><b>Non-Blocking Example</b></p>
-<textarea class="code-editor">
-const fs = require("fs");
+<textarea class="code-editor">const fs = require("fs");
+
+console.log("1. Start");
+
 fs.readFile("file.txt", "utf8", (err, data) => {
+    if (err) {
+        console.error(err);
+        return;
+    }
+
+    console.log("2. File reading completed");
     console.log(data);
 });
-console.log("Program Finished");
 
-// Execution:
-Start reading file
-⬇
-Immediately execute next line
-⬇
-Print "Program Finished"
-⬇
+console.log("3. End");</textarea>
+
+<p class="mt-3"><b>Execution order:</b></p>
+<textarea class="code-editor">
+1. Start
+     |
+     v
+Start asynchronous file reading
+     |
+     | (Does not wait)
+     |
+     v
+3. End
+     |
+     v
 File reading completes
-⬇
-Callback executes
-⬇
-Print file contents
+     |
+     v
+2. File reading completed
+     |
+     v
+Display file content
 
 // Output
-Program Finished
-Hello World
+1. Start
+3. End
+2. File reading completed
 </textarea>
-<p>Node never waits.</p>
+<p>The important point is that Node.js continues executing JavaScript while the file-reading operation is in progress.</p>
+
+<p><b>In Node.js</b> Non-blocking I/O is an architecture in which Node.js initiates I/O operations without blocking the main JavaScript thread. Once the operation completes, its callback or other asynchronous continuation is scheduled for execution.</p>
 
 <br/>
 <br/>

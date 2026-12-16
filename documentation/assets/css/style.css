@@ -11,7 +11,7 @@ blockquote code{ font-size: 16px; }
 .cm-s-neo.CodeMirror{ background-color: transparent; }
 .blockquote, .blockquote code{ font-family: system-ui, -apple-system; }
 .blockquote .mark{ padding: 15px; width: 100%; display: inline-block; }
-.blockquote p{ color: black; }
+.blockquote p{ color: black; font-size:16px; }
 .blockquote .normal{ color: black; }
 p code{ font-weight: 700; }
 hr{ margin: 10px 0px; }
